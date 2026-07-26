@@ -12,7 +12,7 @@ It’s built as a full-stack app (Angular + Spring Boot) with a **Redis hot-path
 - **Live, owner-driven flow** — the owner *presents* one question at a time; participants can’t skip ahead.
 - **Real-time results** — bar charts (single/multi), running average (rating), and a word cloud (open text) that update live over WebSockets.
 - **Anonymous but abuse-resistant voting** — one vote per participant per question (Redis-backed dedup / idempotency).
-- **Live presence counter** — “👁 N connected”, broadcast to everyone in real time.
+- **Live presence counter** — “N connected”, broadcast to everyone in real time.
 - **QR-code join** — participants scan to join instantly.
 - **Survey lifecycle** — `DRAFT → LIVE → CLOSED`, with server-enforced rules (edit only in draft, invalidate link on close).
 - **Owner accounts** — JWT auth (register / login), and each owner sees and manages only their **own** surveys.
