@@ -1,0 +1,31 @@
+Interactive Polling Application - Requirement Document
+
+1. Introduction
+
+The goal of this project is to create an interactive survey application that allows users (referred to as "owners") to create and share surveys with various question types. The application will support open-ended response questions, single-selection response questions, multiple-selection response questions, and rating selection questions. The application will also provide features for survey distribution, response collection, and result visualization.
+
+2. Features
+
+Survey Creation and Configuration
+  - Owners can create surveys that include open-ended, single-selection, multiple-selection, and rating selection questions.
+  - Owners can configure surveys to be shareable through a unique URL.
+  - Survey sharing options include anonymous response collection or authentication-based response collection. The authentication option is set before generating the shareable URL.
+
+Survey Management
+  - Owners have the ability to invalidate a shareable URL ( One per survey), preventing further responses.
+  - Owners can control when a survey starts and which questions are visible to the audience.
+  - Participants are unable to navigate between questions within a survey.
+
+Real-time Results and Control
+  - Owners can choose to display results of each question before moving to the next question.
+  - The owner decides whether or not to display results between questions.
+  - For open-ended questions, the result will be displayed as a word cloud.
+  - For single-selection and multiple-selection questions, results will be displayed as bar charts showing the percentage of respondents for each option.
+  - For rating questions, the result will be displayed as the average of ratings (a single number).
+
+Authentication Mechanism
+
+  - A simple authentication mechanism will be implemented for owners to log in.
+  - All owners will initially have access to all surveys.
+  - Owners should have the capability to add other owners to the application.
+
