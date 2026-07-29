@@ -25,5 +25,19 @@ export const routes: Routes = [
     path: 'p/:slug',
     loadComponent: () => import('./features/participant/participant').then((m) => m.Participant),
   },
+  {
+    path: 'rooms',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/chat/rooms-list').then((m) => m.RoomsList),
+  },
+  {
+    path: 'rooms/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/chat/room-detail').then((m) => m.RoomDetail),
+  },
+  {
+    path: 'r/:slug',
+    loadComponent: () => import('./features/chat/room-view').then((m) => m.RoomView),
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];

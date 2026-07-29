@@ -29,7 +29,7 @@ public class RealtimeSubscriber implements MessageListener {
         try {
             RealtimeMessage event =
                     objectMapper.readValue(message.getBody(), RealtimeMessage.class);
-            messagingTemplate.convertAndSend("/topic/surveys/" + event.slug(), event);
+            messagingTemplate.convertAndSend(event.topic(), event);
         } catch (Exception e) {
             log.warn("Failed to forward realtime message: {}", e.getMessage());
         }

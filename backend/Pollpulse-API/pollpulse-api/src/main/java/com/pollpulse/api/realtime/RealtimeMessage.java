@@ -1,7 +1,16 @@
 package com.pollpulse.api.realtime;
 
 /**
- * Envelope broadcast to participants over {@code /topic/surveys/{slug}}.
- * type is one of: QUESTION_CHANGED, RESULTS_UPDATE, SURVEY_CLOSED.
+ * Envelope broadcast to a STOMP topic. {@code topic} is the full destination
+ * (e.g. {@code /topic/surveys/{slug}} or {@code /topic/rooms/{slug}}).
  */
-public record RealtimeMessage(String type, String slug, Object payload) {}
+public record RealtimeMessage(String type, String topic, Object payload) {
+
+    public static RealtimeMessage survey(String type, String slug, Object payload) {
+        return new RealtimeMessage(type, "/topic/surveys/" + slug, payload);
+    }
+
+    public static RealtimeMessage room(String type, String slug, Object payload) {
+        return new RealtimeMessage(type, "/topic/rooms/" + slug, payload);
+    }
+}
