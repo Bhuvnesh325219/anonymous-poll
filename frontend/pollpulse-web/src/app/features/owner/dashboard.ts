@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SurveyService } from '../../core/services/survey.service';
 import { SurveyStatus, SurveySummary } from '../../core/models/survey.model';
 import { ProfileMenu } from '../../shared/profile-menu';
@@ -19,7 +19,7 @@ type StatusFilter = 'ALL' | SurveyStatus;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, ProfileMenu, Spinner, ConfirmDialog],
+  imports: [FormsModule, RouterLink, RouterLinkActive, ProfileMenu, Spinner, ConfirmDialog],
   template: `
     <div class="page">
       <header class="topbar">
@@ -32,6 +32,10 @@ type StatusFilter = 'ALL' | SurveyStatus;
           </svg>
           <strong>PollPulse</strong>
         </span>
+        <nav class="nav">
+          <a routerLink="/dashboard" routerLinkActive="active">Polls</a>
+          <a routerLink="/rooms" routerLinkActive="active">Chat Rooms</a>
+        </nav>
         <div class="spacer"></div>
         <app-profile-menu />
       </header>

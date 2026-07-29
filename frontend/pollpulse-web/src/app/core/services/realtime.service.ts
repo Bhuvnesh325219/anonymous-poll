@@ -24,9 +24,18 @@ export class RealtimeService {
 
   /** Stream of realtime events for a survey (QUESTION_CHANGED / RESULTS_UPDATE / SURVEY_CLOSED). */
   watchSurvey(slug: string): Observable<RealtimeMessage> {
+    return this.watch(`/topic/surveys/${slug}`);
+  }
+
+  /** Stream of realtime events for a chat room (CHAT_MESSAGE / PRESENCE). */
+  watchRoom(slug: string): Observable<RealtimeMessage> {
+    return this.watch(`/topic/rooms/${slug}`);
+  }
+
+  private watch(destination: string): Observable<RealtimeMessage> {
     this.ensureStarted();
     return this.rxStomp
-      .watch(`/topic/surveys/${slug}`)
+      .watch(destination)
       .pipe(map((frame) => JSON.parse(frame.body) as RealtimeMessage));
   }
 

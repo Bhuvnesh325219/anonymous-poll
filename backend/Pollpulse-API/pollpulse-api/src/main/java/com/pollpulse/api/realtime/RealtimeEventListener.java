@@ -23,17 +23,17 @@ public class RealtimeEventListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onActiveQuestionChanged(ActiveQuestionChangedEvent event) {
-        publisher.publish(new RealtimeMessage("QUESTION_CHANGED", event.slug(), event.view()));
+        publisher.publish(RealtimeMessage.survey("QUESTION_CHANGED", event.slug(), event.view()));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onResultsUpdated(ResultsUpdatedEvent event) {
-        publisher.publish(new RealtimeMessage("RESULTS_UPDATE", event.slug(), event.results()));
+        publisher.publish(RealtimeMessage.survey("RESULTS_UPDATE", event.slug(), event.results()));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onSurveyClosed(SurveyClosedEvent event) {
         publisher.publish(
-                new RealtimeMessage("SURVEY_CLOSED", event.slug(), Map.of("slug", event.slug())));
+                RealtimeMessage.survey("SURVEY_CLOSED", event.slug(), Map.of("slug", event.slug())));
     }
 }

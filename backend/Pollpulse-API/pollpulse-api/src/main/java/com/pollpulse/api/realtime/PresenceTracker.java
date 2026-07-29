@@ -10,17 +10,16 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.SessionSubscribeEvent;
 
 /**
- * Tracks how many clients are watching each survey by listening to STOMP subscribe/disconnect
- * events for {@code /topic/surveys/{slug}}. The count lives in Redis (shared across instances)
- * and every change is broadcast as a PRESENCE event so owners/participants update live.
+ * Tracks how many clients are watching each topic (a survey or a chat room) by listening to
+ * STOMP subscribe/disconnect events for {@code /topic/surveys/{slug}} and
+ * {@code /topic/rooms/{slug}}. Counts live in Redis (shared across instances) and each change
+ * is broadcast as a PRESENCE event back to that same topic.
  */
 @Component
 public class PresenceTracker {
 
-    private static final String TOPIC_PREFIX = "/topic/surveys/";
-
-    /** sessionId -> slug, so a disconnect knows which survey to decrement (per instance). */
-    private final Map<String, String> sessionSlug = new ConcurrentHashMap<>();
+    /** sessionId -> topic destination, so a disconnect knows which counter to decrement. */
+    private final Map<String, String> sessionTopic = new ConcurrentHashMap<>();
 
     private final StringRedisTemplate redis;
     private final RealtimePublisher publisher;
@@ -35,41 +34,51 @@ public class PresenceTracker {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         String destination = accessor.getDestination();
         String sessionId = accessor.getSessionId();
-        if (destination == null || sessionId == null || !destination.startsWith(TOPIC_PREFIX)) {
+        if (sessionId == null || !isTracked(destination)) {
             return;
         }
-        String slug = destination.substring(TOPIC_PREFIX.length());
-        if (slug.isEmpty() || slug.contains("/")) {
+        // Ignore a repeat subscription from the same session to the same topic.
+        if (destination.equals(sessionTopic.putIfAbsent(sessionId, destination))) {
             return;
         }
-        // Ignore a repeat subscription from the same session to the same survey.
-        if (slug.equals(sessionSlug.putIfAbsent(sessionId, slug))) {
-            return;
-        }
-        Long count = redis.opsForValue().increment(key(slug));
-        broadcast(slug, count);
+        Long count = redis.opsForValue().increment(key(destination));
+        broadcast(destination, count);
     }
 
     @EventListener
     public void onDisconnect(SessionDisconnectEvent event) {
-        String slug = sessionSlug.remove(event.getSessionId());
-        if (slug == null) {
+        String destination = sessionTopic.remove(event.getSessionId());
+        if (destination == null) {
             return;
         }
-        Long count = redis.opsForValue().decrement(key(slug));
+        Long count = redis.opsForValue().decrement(key(destination));
         if (count == null || count < 0) {
-            redis.opsForValue().set(key(slug), "0");
+            redis.opsForValue().set(key(destination), "0");
             count = 0L;
         }
-        broadcast(slug, count);
+        broadcast(destination, count);
     }
 
-    private void broadcast(String slug, Long count) {
+    private boolean isTracked(String destination) {
+        if (destination == null) {
+            return false;
+        }
+        String slug = null;
+        if (destination.startsWith("/topic/surveys/")) {
+            slug = destination.substring("/topic/surveys/".length());
+        } else if (destination.startsWith("/topic/rooms/")) {
+            slug = destination.substring("/topic/rooms/".length());
+        }
+        return slug != null && !slug.isEmpty() && !slug.contains("/");
+    }
+
+    private void broadcast(String destination, Long count) {
         publisher.publish(
-                new RealtimeMessage("PRESENCE", slug, Map.of("count", count == null ? 0L : count)));
+                new RealtimeMessage(
+                        "PRESENCE", destination, Map.of("count", count == null ? 0L : count)));
     }
 
-    private String key(String slug) {
-        return "presence:" + slug;
+    private String key(String destination) {
+        return "presence:" + destination;
     }
 }
